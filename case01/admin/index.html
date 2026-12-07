@@ -2,9 +2,26 @@
 <html lang="zh-CN" data-demo="static">
 <head>
 <meta charset="UTF-8" />
+<script>
+/* 相对路径的 CSS/JS 在「/admin」「/admin/index.html」「/admin/index」下会解析到站点根并 404。
+   先规范到以 / 结尾的目录地址（子路径如 /case01/admin 同样适用），再按目录绝对路径注入资源，
+   避免 location.replace 尚未完成时后续 <link>/<script> 抢先发错请求。 */
+(function () {
+  var p = location.pathname;
+  var dir = p;
+  if (/\/index\.html?$/i.test(dir)) dir = dir.replace(/\/index\.html?$/i, '/');
+  else if (/\/index$/i.test(dir)) dir = dir.replace(/\/index$/i, '/');
+  else if (dir && dir.charAt(dir.length - 1) !== '/') dir = dir + '/';
+  window.__ADMIN_DIR__ = dir;
+  if (dir !== p) {
+    location.replace(dir + location.search + location.hash);
+    return;
+  }
+  document.write('<link rel="stylesheet" href="' + dir + 'admin.css" />');
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>门店管理后台（演示）</title>
-<link rel="stylesheet" href="admin.css" />
 </head>
 <body>
 <div id="login" class="login hidden">
@@ -33,6 +50,14 @@
   <main id="main"></main>
 </div>
 <div id="toast" class="toast hidden"></div>
-<script type="module" src="demo-boot.js"></script>
+<script>
+(function () {
+  if (location.pathname !== (window.__ADMIN_DIR__ || '')) return;
+  var m = document.createElement('script');
+  m.type = 'module';
+  m.src = window.__ADMIN_DIR__ + 'demo-boot.js';
+  document.body.appendChild(m);
+})();
+</script>
 </body>
 </html>
