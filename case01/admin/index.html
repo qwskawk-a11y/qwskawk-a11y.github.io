@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-demo="static">
+<head>
+<meta charset="UTF-8" />
+<script>
+/* 相对路径的 CSS/JS 在「/admin」「/admin/index.html」「/admin/index」下会解析到站点根并 404。
+   先规范到以 / 结尾的目录地址（子路径如 /case01/admin 同样适用），再按目录绝对路径注入资源，
+   避免 location.replace 尚未完成时后续 <link>/<script> 抢先发错请求。 */
+(function () {
+  var p = location.pathname;
+  var dir = p;
+  if (/\/index\.html?$/i.test(dir)) dir = dir.replace(/\/index\.html?$/i, '/');
+  else if (/\/index$/i.test(dir)) dir = dir.replace(/\/index$/i, '/');
+  else if (dir && dir.charAt(dir.length - 1) !== '/') dir = dir + '/';
+  window.__ADMIN_DIR__ = dir;
+  if (dir !== p) {
+    location.replace(dir + location.search + location.hash);
+    return;
+  }
+  document.write('<link rel="stylesheet" href="' + dir + 'admin.css" />');
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>门店管理后台（演示）</title>
+</head>
+<body>
+<div id="login" class="login hidden">
+  <form id="login-form" class="login-box">
+    <h1>门店管理后台</h1>
+    <p class="demo">演示项目，未接微信支付。登录账号见 README 或服务器启动日志（公开部署须设置 ADMIN_PASSWORD，登录页不展示口令）。</p>
+    <label>账号<input name="username" id="username" autocomplete="username" /></label>
+    <label>密码<input name="password" id="password" type="password" autocomplete="current-password" /></label>
+    <div id="login-err" class="err"></div>
+    <button type="submit" class="primary" id="login-btn">登录</button>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <b id="shop-title">门店管理后台</b>
+    <nav id="nav">
+      <a data-tab="dashboard" class="on">仪表盘</a>
+      <a data-tab="bookings">预约管理</a>
+      <a data-tab="services">服务项目</a>
+      <a data-tab="hours">营业设置</a>
+      <a data-tab="members">会员</a>
+    </nav>
+    <button id="logout" class="link">退出</button>
+  </header>
+  <main id="main"></main>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script>
+(function () {
+  if (location.pathname !== (window.__ADMIN_DIR__ || '')) return;
+  var m = document.createElement('script');
+  m.type = 'module';
+  m.src = window.__ADMIN_DIR__ + 'demo-boot.js';
+  document.body.appendChild(m);
+})();
+</script>
+</body>
+</html>
